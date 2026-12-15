@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>贪吃蛇大作战</title>
     <style>
         * {
@@ -11,32 +11,43 @@
             box-sizing: border-box;
         }
         html {
-            overflow: hidden;
+            overflow-x: hidden;
+            overflow-y: auto;
+            overscroll-behavior: none;
+            -webkit-text-size-adjust: 100%;
         }
         body {
             margin: 0;
-            padding: 20px;
+            padding: 12px;
             display: flex;
             flex-direction: column;
             align-items: center;
             background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
             min-height: 100vh;
+            min-height: 100dvh;
             font-family: 'Arial', sans-serif;
-            overflow: hidden;
+            overflow-x: hidden;
+            overflow-y: auto;
+            overscroll-behavior: none;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            user-select: none;
         }
         .game-container {
             position: relative;
+            width: min(100%, 436px);
             background-color: #fff;
-            padding: 20px;
+            padding: 15px;
             border-radius: 15px;
             box-shadow: 0 8px 24px rgba(0,0,0,0.15);
         }
         .game-info {
             display: flex;
             justify-content: space-between;
-            width: 400px;
-            margin-bottom: 15px;
-            font-size: 20px;
+            gap: 8px;
+            width: 100%;
+            margin-bottom: 12px;
+            font-size: clamp(16px, 4vw, 20px);
         }
         #score, #highScore {
             font-weight: bold;
@@ -53,10 +64,13 @@
             background-color: #fadbd8;
         }
         canvas {
+            width: 100%;
+            height: auto;
             border: 3px solid #34495e;
             border-radius: 10px;
             background-color: #ecf0f1;
             display: block;
+            touch-action: none;
         }
         .countdown {
             position: absolute;
@@ -71,10 +85,11 @@
             z-index: 10;
         }
         .game-title {
-            font-size: 32px;
+            font-size: clamp(24px, 6vw, 32px);
             color: #2c3e50;
-            margin-bottom: 20px;
+            margin-bottom: clamp(12px, 2.5vh, 20px);
             text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+            text-align: center;
         }
         .game-overlay {
             position: absolute;
@@ -89,11 +104,13 @@
             border-radius: 10px;
             display: none;
             z-index: 20;
+            padding: 12px;
         }
         .game-over-message {
             color: white;
-            font-size: 36px;
+            font-size: clamp(22px, 6vw, 36px);
             text-align: center;
+            line-height: 1.5;
         }
         .bonus-timer {
             position: absolute;
@@ -120,54 +137,63 @@
             background-color: rgba(0,0,0,0.85);
             display: flex;
             justify-content: center;
-            align-items: center;
+            align-items: flex-start;
+            padding: 10px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
             border-radius: 10px;
             z-index: 30;
         }
         .instructions-content {
+            margin: auto;
             background-color: white;
-            padding: 30px;
+            padding: clamp(16px, 5vw, 30px);
             border-radius: 15px;
+            width: 100%;
             max-width: 350px;
             text-align: center;
             box-shadow: 0 10px 30px rgba(0,0,0,0.3);
         }
         .instructions-title {
-            font-size: 28px;
+            font-size: clamp(20px, 6vw, 28px);
             color: #2c3e50;
-            margin-bottom: 20px;
+            margin-bottom: 14px;
             font-weight: bold;
         }
         .instructions-text {
-            font-size: 16px;
+            font-size: 15px;
             color: #34495e;
-            line-height: 1.8;
-            margin-bottom: 15px;
+            line-height: 1.6;
+            margin-bottom: 12px;
             text-align: left;
         }
         .instructions-item {
             display: flex;
             align-items: center;
-            margin-bottom: 12px;
-            padding: 10px;
+            margin-bottom: 8px;
+            padding: 8px 10px;
             background-color: #f8f9fa;
             border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.5;
+            text-align: left;
         }
         .instructions-icon {
-            font-size: 24px;
-            margin-right: 12px;
-            width: 40px;
+            font-size: 20px;
+            margin-right: 8px;
+            width: 32px;
+            flex-shrink: 0;
             text-align: center;
         }
         .instructions-start-btn {
             background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
             color: white;
             border: none;
-            padding: 15px 40px;
-            font-size: 20px;
+            padding: 12px 34px;
+            font-size: 18px;
             border-radius: 25px;
             cursor: pointer;
-            margin-top: 20px;
+            margin-top: 14px;
             transition: transform 0.2s, box-shadow 0.2s;
             box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4);
         }
@@ -185,13 +211,16 @@
             top: 10px;
             left: 50%;
             transform: translateX(-50%);
+            max-width: calc(100% - 24px);
             background: linear-gradient(45deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3);
             background-size: 300% 300%;
             color: white;
-            padding: 8px 20px;
+            padding: 6px 14px;
             border-radius: 20px;
             font-weight: bold;
-            font-size: 16px;
+            font-size: clamp(12px, 3.4vw, 16px);
+            line-height: 1.35;
+            text-align: center;
             display: none;
             animation: surprisePulse 0.5s ease-in-out infinite alternate, gradientFlow 2s ease infinite;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
@@ -208,6 +237,51 @@
             50% { background-position: 100% 50%; }
             100% { background-position: 0% 50%; }
         }
+
+        /* 手机触控方向键 */
+        .touch-controls {
+            display: none;
+            grid-template-columns: repeat(3, 62px);
+            grid-template-areas:
+                ". up ."
+                "left down right";
+            gap: 10px;
+            justify-content: center;
+            margin-top: 14px;
+        }
+        .touch-controls button {
+            width: 62px;
+            height: 62px;
+            border: none;
+            border-radius: 14px;
+            background-color: #34495e;
+            color: #fff;
+            font-size: 24px;
+            line-height: 1;
+            cursor: pointer;
+            touch-action: none;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            box-shadow: 0 3px 0 #22313f;
+            transition: transform 0.08s, background-color 0.08s;
+        }
+        .touch-controls button:active {
+            background-color: #3498db;
+            box-shadow: 0 1px 0 #22313f;
+            transform: translateY(2px);
+        }
+        .touch-controls button[data-dir="up"] { grid-area: up; }
+        .touch-controls button[data-dir="left"] { grid-area: left; }
+        .touch-controls button[data-dir="down"] { grid-area: down; }
+        .touch-controls button[data-dir="right"] { grid-area: right; }
+
+        /* 触屏设备或窄屏时显示方向键 */
+        @media (hover: none), (pointer: coarse), (max-width: 768px) {
+            .touch-controls {
+                display: grid;
+            }
+        }
     </style>
 </head>
 <body>
@@ -218,6 +292,13 @@
             <div id="highScore">最高分: 0</div>
         </div>
         <canvas id="gameCanvas" width="400" height="400"></canvas>
+        <!-- 手机触控方向键 -->
+        <div class="touch-controls" id="touchControls" aria-label="方向控制">
+            <button type="button" data-dir="up" aria-label="向上">▲</button>
+            <button type="button" data-dir="left" aria-label="向左">◀</button>
+            <button type="button" data-dir="down" aria-label="向下">▼</button>
+            <button type="button" data-dir="right" aria-label="向右">▶</button>
+        </div>
         <div class="countdown">3</div>
         <div class="bonus-timer" id="bonusTimer">5</div>
         <div id="surpriseIndicator">🎉 惊喜时刻！5个15分苹果 + 疯狂障碍物 🎉</div>
@@ -252,8 +333,8 @@
                     <span>惊喜时刻：得分≥150触发，5个15分苹果+疯狂障碍物！</span>
                 </div>
                 <div class="instructions-item">
-                    <span class="instructions-icon">⌨️</span>
-                    <span>使用方向键控制蛇的移动</span>
+                    <span class="instructions-icon">🎮</span>
+                    <span>电脑用方向键 / WASD 控制；手机滑动屏幕或点击下方方向键</span>
                 </div>
                 <div class="instructions-item">
                     <span class="instructions-icon">⚠️</span>
@@ -306,30 +387,71 @@
         let surpriseTimeoutId = null; // 惊喜时刻定时器
         highScoreElement.textContent = `最高分: ${highScore}`;
 
-        // 键盘控制
+        // 页面一打开就先画出初始画面（蛇 + 苹果），避免开局前画布空白
+        draw();
+
+        // 方向控制（键盘 + 触屏通用）
+        const OPPOSITE_DIR = { up: 'down', down: 'up', left: 'right', right: 'left' };
+        let direction = 'right';     // 蛇当前实际前进方向
+        let nextDirection = 'right'; // 暂存的转向请求，游戏每次刷新时才应用
+
+        function setDirection(dir) {
+            // 倒计时期间和游戏未开始时不允许移动
+            if (!isGameActive || isCountdownActive) return;
+            if (!OPPOSITE_DIR[dir]) return;
+            // 防止蛇直接反向移动（以当前实际方向为准）
+            if (dir === OPPOSITE_DIR[direction]) return;
+            nextDirection = dir;
+        }
+
+        // 键盘控制（方向键 + WASD）
         document.addEventListener('keydown', (e) => {
             // 阻止方向键默认滚动行为
             if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
                 e.preventDefault();
             }
-            
-            // 倒计时期间和游戏未开始时不允许移动
-            if (!isGameActive || isCountdownActive) return;
+            const keyMap = {
+                arrowup: 'up', arrowdown: 'down', arrowleft: 'left', arrowright: 'right',
+                w: 'up', s: 'down', a: 'left', d: 'right'
+            };
+            const dir = keyMap[e.key.toLowerCase()];
+            if (dir) setDirection(dir);
+        });
 
-            // 防止蛇直接反向移动
-            if (e.key === 'ArrowLeft' && dx !== 1) {
-                dx = -1;
-                dy = 0;
-            } else if (e.key === 'ArrowRight' && dx !== -1) {
-                dx = 1;
-                dy = 0;
-            } else if (e.key === 'ArrowUp' && dy !== 1) {
-                dx = 0;
-                dy = -1;
-            } else if (e.key === 'ArrowDown' && dy !== -1) {
-                dx = 0;
-                dy = 1;
+        // 手机：在游戏画面上滑动控制方向
+        let touchStartX = 0;
+        let touchStartY = 0;
+        const SWIPE_THRESHOLD = 24; // 滑动超过多少像素才判定为一次转向
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 0) return;
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        canvas.addEventListener('touchmove', (e) => {
+            if (e.touches.length === 0) return;
+            e.preventDefault(); // 阻止滑动时页面滚动/缩放
+            const t = e.touches[0];
+            const moveX = t.clientX - touchStartX;
+            const moveY = t.clientY - touchStartY;
+            if (Math.max(Math.abs(moveX), Math.abs(moveY)) < SWIPE_THRESHOLD) return;
+
+            if (Math.abs(moveX) > Math.abs(moveY)) {
+                setDirection(moveX > 0 ? 'right' : 'left');
+            } else {
+                setDirection(moveY > 0 ? 'down' : 'up');
             }
+            // 重置起点，这样按住不松手也能连续转向
+            touchStartX = t.clientX;
+            touchStartY = t.clientY;
+        }, { passive: false });
+
+        // 手机：点击屏幕方向键控制方向
+        document.querySelectorAll('#touchControls button').forEach((btn) => {
+            btn.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                setDirection(btn.dataset.dir);
+            });
         });
 
         // 生成新食物位置
@@ -639,6 +761,13 @@
         function update() {
             // 倒计时期间或游戏未开始时不更新
             if (!isGameActive || isCountdownActive) return;
+
+            // 应用暂存的转向（每个游戏节拍只转向一次，避免同一节拍内快速反向撞到自己）
+            if (nextDirection !== direction) {
+                direction = nextDirection;
+                dx = direction === 'left' ? -1 : direction === 'right' ? 1 : 0;
+                dy = direction === 'up' ? -1 : direction === 'down' ? 1 : 0;
+            }
             
             // 创建新蛇头
             const head = {
@@ -707,6 +836,7 @@
 
         // 开始倒计时
         function startCountdown() {
+            if (isCountdownActive) return;
             let countdown = 3;
             isCountdownActive = true; // 倒计时开始，禁用移动
             countdownElement.style.display = 'block';
@@ -807,6 +937,8 @@
             ];
             dx = 1;
             dy = 0;
+            direction = 'right';
+            nextDirection = 'right';
             score = 0;
             scoreElement.textContent = `得分: ${score}`;
             food = generateFood();
@@ -819,25 +951,26 @@
             surpriseIndicator.style.display = 'none';
             window.extraFoods = [];
 
+            // 立即画出重置后的初始画面
+            draw();
+
             // 开始倒计时
             startCountdown();
         }
 
-        // 初始化游戏
-        startCountdown();
-        
         // 检查是否为首次访问
         function checkFirstVisit() {
             const hasVisited = localStorage.getItem('snakeGameVisited');
             const instructionsOverlay = document.getElementById('instructionsOverlay');
             
             if (!hasVisited) {
-                // 首次访问，显示游戏说明
+                // 首次访问，显示游戏说明，等玩家点击“开始游戏”后再开始
                 instructionsOverlay.style.display = 'flex';
-                isGameActive = false; // 阻止游戏自动开始
+                isGameActive = false;
             } else {
                 // 不是首次访问，直接开始
                 instructionsOverlay.style.display = 'none';
+                startCountdown();
             }
         }
         
